@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -30,8 +31,8 @@ import {
 export default function AdminProductsPage() {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
+      <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <div className="flex-1">
           <CardTitle className="font-headline text-2xl">Products</CardTitle>
           <CardDescription>Manage your product catalog.</CardDescription>
         </div>
