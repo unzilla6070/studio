@@ -42,8 +42,6 @@ export default function AdminProductsPage() {
 
   const { data: products, isLoading } = useCollection<Product>(productsCollectionRef);
 
-  const hasProducts = !isLoading && products && products.length > 0;
-
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -65,7 +63,7 @@ export default function AdminProductsPage() {
                 <Skeleton className="h-12 w-full" />
                 <Skeleton className="h-12 w-full" />
             </div>
-        ) : hasProducts ? (
+        ) : products && products.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
