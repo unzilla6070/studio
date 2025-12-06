@@ -21,7 +21,6 @@ import {
   ShoppingCart,
   Scissors,
   LogOut,
-  Package2,
   ShieldAlert,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -31,6 +30,7 @@ import type { User as AppUser } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 const adminNavLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -127,11 +127,9 @@ export default function AdminLayout({
         <div className="flex min-h-screen">
           <Sidebar collapsible="icon">
             <SidebarHeader>
-              <div className="flex items-center gap-2">
-                <Package2 className="h-8 w-8 text-sidebar-primary" />
-                <div className="text-xl font-bold font-headline text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-                  Saram Admin
-                </div>
+              <div className="flex items-center gap-2 p-2">
+                 <Image src="/logo.png" alt="Saram Collection Logo" width={150} height={50} className="group-data-[collapsible=icon]:hidden"/>
+                 <Image src="/logo-icon.png" alt="Saram Collection Logo" width={32} height={32} className="hidden group-data-[collapsible=icon]:block"/>
               </div>
             </SidebarHeader>
             <SidebarContent>
