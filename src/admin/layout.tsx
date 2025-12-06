@@ -32,6 +32,14 @@ import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { doc } from 'firebase/firestore';
 
+const adminNavLinks = [
+  { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/orders', label: 'Orders', icon: ShoppingCart },
+  { href: '/admin/products', label: 'Products', icon: Package },
+  { href: '/admin/customers', label: 'Customers', icon: Users },
+  { href: '/admin/tailors', label: 'Tailors', icon: Scissors },
+];
+
 function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
     const { user, loading: authLoading } = useUser();
     const router = useRouter();
@@ -71,7 +79,8 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
     }, [user, userProfile, authLoading, profileLoading, router, toast]);
 
     // While loading, show a skeleton UI.
-    if (authLoading || (user && profileLoading)) {
+    const isLoading = authLoading || (user && profileLoading);
+    if (isLoading) {
         return (
             <div className="flex min-h-screen items-center justify-center">
                 <div className="flex items-center space-x-4">
