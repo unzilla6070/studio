@@ -1,0 +1,543 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Saram Collection Online platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "address": {
+          "type": "string",
+          "description": "The user's address."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role (e.g., Customer, Tailor, Admin)."
+        },
+        "measurementProfileIds": {
+          "type": "array",
+          "description": "References to MeasurementProfile. (Relationship: User 1:N MeasurementProfile)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "orderIds": {
+          "type": "array",
+          "description": "References to Orders. (Relationship: User 1:N Order)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "role"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product in the Saram Collection catalog.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the product image.",
+          "format": "uri"
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the product."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the product (e.g., stitched, unstitched)."
+        },
+        "fabricType": {
+          "type": "string",
+          "description": "The type of fabric used in the product."
+        },
+        "availableSizes": {
+          "type": "array",
+          "description": "An array of available sizes for the product.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "variantIds": {
+          "type": "array",
+          "description": "References to Variants. (Relationship: Product 1:N Variant)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "imageUrl",
+        "price",
+        "category",
+        "fabricType"
+      ]
+    },
+    "Variant": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Variant",
+      "type": "object",
+      "description": "Represents a specific variant of a product (e.g., different color or size).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Variant entity."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N Variant)"
+        },
+        "color": {
+          "type": "string",
+          "description": "The color of the variant."
+        },
+        "size": {
+          "type": "string",
+          "description": "The size of the variant."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Stock Keeping Unit for the variant."
+        },
+        "inventory": {
+          "type": "number",
+          "description": "The current inventory level for this variant."
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "color",
+        "size",
+        "sku",
+        "inventory"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Order entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "The date the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount of the order."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the order (e.g., pending, processing, shipped, delivered)."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "description": "The shipping address for the order."
+        },
+        "billingAddress": {
+          "type": "string",
+          "description": "The billing address for the order."
+        },
+        "orderItemIds": {
+          "type": "array",
+          "description": "References to OrderItems. (Relationship: Order 1:N OrderItem)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "status",
+        "shippingAddress",
+        "billingAddress"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents an item within an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OrderItem entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
+        },
+        "variantId": {
+          "type": "string",
+          "description": "Reference to Variant. (Relationship: Variant 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the item ordered."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the item at the time of the order."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "variantId",
+        "quantity",
+        "price"
+      ]
+    },
+    "MeasurementProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MeasurementProfile",
+      "type": "object",
+      "description": "Represents a user's measurement profile for E-Stitching.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MeasurementProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N MeasurementProfile)"
+        },
+        "profileName": {
+          "type": "string",
+          "description": "Name of the measurement profile (e.g., 'My Favorite Fit')."
+        },
+        "sleeveLength": {
+          "type": "number",
+          "description": "Sleeve length measurement."
+        },
+        "shirtLength": {
+          "type": "number",
+          "description": "Shirt length measurement."
+        },
+        "chest": {
+          "type": "number",
+          "description": "Chest measurement."
+        },
+        "waist": {
+          "type": "number",
+          "description": "Waist measurement."
+        },
+        "hips": {
+          "type": "number",
+          "description": "Hips measurement."
+        },
+        "inseam": {
+          "type": "number",
+          "description": "Inseam measurement."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any additional notes or instructions for the tailor."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "profileName"
+      ]
+    },
+    "Production": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Production",
+      "type": "object",
+      "description": "Represents the production status of an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Production entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:1 Production)"
+        },
+        "tailorId": {
+          "type": "string",
+          "description": "Reference to User (Tailor). (Relationship: User 1:N Production)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the production (e.g., 'pending', 'in progress', 'completed')."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date the production started.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date the production was completed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "status"
+      ]
+    },
+    "Inventory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Inventory",
+      "type": "object",
+      "description": "Represents the product's inventory.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Inventory entity."
+        },
+        "variantId": {
+          "type": "string",
+          "description": "Reference to Variant. (Relationship: Variant 1:1 Inventory)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the product in the inventory"
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "The last time the inventory was updated",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "variantId",
+        "quantity"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Secured by path-based ownership, allowing only the user (or admin) to access their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/measurementProfiles/{measurementProfileId}",
+        "definition": {
+          "entityName": "MeasurementProfile",
+          "schema": {
+            "$ref": "#/backend/entities/MeasurementProfile"
+          },
+          "description": "Stores measurement profiles for each user. Secured by path-based ownership. Allows users to create and manage their measurement profiles. Includes userId for clear ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "measurementProfileId",
+              "description": "The unique identifier for the measurement profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for each user. Secured by path-based ownership. Allows users to track their orders. Includes userId for clear ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product catalog information. Accessible for reading by all users, but write access restricted to admins.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}/variants/{variantId}",
+        "definition": {
+          "entityName": "Variant",
+          "schema": {
+            "$ref": "#/backend/entities/Variant"
+          },
+          "description": "Stores product variant information.  Accessible for reading by all users, but write access restricted to admins. Includes productId for context.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for the product."
+            },
+            {
+              "name": "variantId",
+              "description": "The unique identifier for the variant."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores order item information. Related to a specific order. Read/write access restricted to admins and the user who placed the order. Includes orderId for context.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique identifier for the order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique identifier for the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/production/{productionId}",
+        "definition": {
+          "entityName": "Production",
+          "schema": {
+            "$ref": "#/backend/entities/Production"
+          },
+          "description": "Stores production status for each order. Access restricted to admins and assigned tailors.  Includes tailorId for clear assignment.",
+          "params": [
+            {
+              "name": "productionId",
+              "description": "The unique identifier for the production."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/inventory/{inventoryId}",
+        "definition": {
+          "entityName": "Inventory",
+          "schema": {
+            "$ref": "#/backend/entities/Inventory"
+          },
+          "description": "Stores product inventory information. Read/write access restricted to admins.  Includes variantId for inventory tracking.",
+          "params": [
+            {
+              "name": "inventoryId",
+              "description": "The unique identifier for the inventory."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Marks a user as an administrator. Existence of a document grants admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Saram Collection Online e-commerce platform, focusing on user management, product catalog, orders, and the unique E-Stitching feature. The structure prioritizes security, scalability, and ease of debugging. Key design decisions include:\n\n1.  **Authorization Independence:** Achieved through denormalization. For instance, instead of relying on `get()` calls to determine user roles when accessing order information, the relevant user role information is copied directly into the order document upon creation. This allows security rules to be evaluated without needing to read other documents, simplifying rules and enabling atomic operations.\n\n2.  **Structural Segregation:** Each top-level collection houses documents with similar security profiles. User-specific data is stored under `/users/{userId}/...`, ensuring only the user or authorized admins can access it. Product data is stored separately under `/products`, as it may have different access requirements (e.g., read access for all, write access only for admins).\n\n3.  **Access Modeling:** Consistent patterns are used for authorization.\n\n    *   Private user data (measurement profiles, orders) are located under `/users/{userId}`.\n    *   Admin-managed data (products, variants) are stored in top-level collections.\n    *   The Production collection has a tailorId referencing a User (Tailor). Authorization here is implicit via the tailorId and Production documents are also segregated by order.\n\n4.  **QAPs Support:** The structure supports secure `list` operations through a combination of structural segregation and membership models. For example, listing orders for a specific user is secure because orders are stored under `/users/{userId}/orders`, allowing rules to restrict access to only that user.\n\n5. **DBAC:** Global roles are managed by document existence.  Admin access is determined by the existence of a document in `/roles_admin/{userId}`.\n\nThe structure aims to optimize common queries and operations while maintaining security and data integrity."
+  }
+}

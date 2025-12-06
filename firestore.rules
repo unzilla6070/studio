@@ -1,0 +1,224 @@
+/**
+ * This ruleset enforces a security model for the Saram Collection e-commerce platform.
+ *
+ * Core Philosophy:
+ * The security model is based on user ownership and administrative roles. A user has full
+ * control over their own data (profile, orders, measurements), which is structurally
+ * isolated. Global data like the product catalog is publicly readable but can only be
+ * managed by administrators. Specialized roles, like 'Tailor', are granted access to
+ * specific documents (e.g., a production ticket) based on denormalized fields.
+ *
+ * Data Structure:
+ * - /users/{userId}/...: All user-specific, private data is nested here, creating a
+ *   secure data boundary for each user.
+ * - /products/{productId}/...: The public product catalog, open for reading by all.
+ * - /roles_admin/{userId}: A simple collection where the existence of a document grants
+ *   a user administrative privileges across the entire database.
+ * - Other top-level collections (/production, /inventory) are for internal processes
+ *   and are locked down to specific roles.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All paths are closed by default. Access is explicitly granted.
+ * - No User Listing: It is not possible for any client to list all users in the database.
+ * - Role-Based Access Control (RBAC): Administrator access is managed by checking for a
+ *   document's existence in the `/roles_admin` collection. This is a simple and highly
+ *   performant way to manage global permissions.
+ * - Denormalization for Authorization: To ensure fast and secure access checks, data
+ *   required for authorization is denormalized. For example, a `production` document
+ *   contains a `tailorId` field, so rules can check ownership directly without needing
+ *   extra database reads.
+ * - Structural Segregation: User-private data (`/users/{userId}/...`) is kept in separate
+ *   collections from public data (`/products`), which simplifies rules for list queries
+ *   and enhances security.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the user has administrative privileges.
+     * Admin status is granted by the existence of a document in /roles_admin/{userId}.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+    
+    /**
+     * Validates that the userId in a new user-owned document matches the path.
+     * Ensures data consistency upon creation.
+     */
+    function newUserDataIsValid(userId) {
+        return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Enforces immutability of the userId field on user-owned documents.
+     * Prevents re-assigning ownership of a document.
+     */
+    function ownerFieldIsImmutable() {
+        return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * Checks if the user is the owner of the parent Order document.
+     * Requires a 'get' call since the userId is not in the subcollection path.
+     */
+    function isParentOrderOwner(orderId) {
+      let parentOrder = get(/databases/$(database)/documents/orders/$(orderId));
+      return parentOrder != null && parentOrder.data.userId == request.auth.uid;
+    }
+
+    // ----------------------------------------------------------------------
+    // User Data
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents.
+     * @path /users/{userId}
+     * @allow (create) A new user creating their own profile document.
+     * @deny (get) An authenticated user trying to read another user's profile.
+     * @principle A user can create their own profile, and only they or an admin can manage it. Disallows user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false; // CRITICAL: Prevent listing all users.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if (isOwner(userId) || isAdmin()) && request.resource.data.id == resource.data.id;
+      allow delete: if (isOwner(userId) || isAdmin());
+    }
+
+    /**
+     * @description Manages a user's measurement profiles.
+     * @path /users/{userId}/measurementProfiles/{measurementProfileId}
+     * @allow (create) An authenticated user adding a new measurement profile for themselves.
+     * @deny (list) An authenticated user trying to list another user's profiles.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId}/measurementProfiles/{measurementProfileId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if (isOwner(userId) || isAdmin()) && newUserDataIsValid(userId);
+      allow update: if (isOwner(userId) || isAdmin()) && ownerFieldIsImmutable();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Manages a user's orders.
+     * @path /users/{userId}/orders/{orderId}
+     * @allow (get) An authenticated user retrieving one of their own orders.
+     * @deny (update) An authenticated user trying to modify another user's order.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId}/orders/{orderId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if (isOwner(userId) || isAdmin()) && newUserDataIsValid(userId);
+      allow update: if (isOwner(userId) || isAdmin()) && ownerFieldIsImmutable();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // ----------------------------------------------------------------------
+    // Public & Admin-Managed Data
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Manages the public product catalog.
+     * @path /products/{productId}
+     * @allow (get) Any user, signed in or not, retrieving product information.
+     * @deny (create) A non-admin user trying to add a new product.
+     * @principle Data is public-read, but write access is restricted to administrators.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+    
+    /**
+     * @description Manages variants for each product.
+     * @path /products/{productId}/variants/{variantId}
+     * @allow (list) Any user, signed in or not, listing variants for a product.
+     * @deny (update) A non-admin user trying to change a variant's price.
+     * @principle Data is public-read, but write access is restricted to administrators.
+     */
+    match /products/{productId}/variants/{variantId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Manages items within a top-level order document.
+     * @path /orders/{orderId}/orderItems/{orderItemId}
+     * @allow (get) The user who owns the parent order document retrieving an order item.
+     * @deny (get) A user trying to access items from an order that is not theirs.
+     * @principle Access is granted by checking ownership of the parent document.
+     */
+    match /orders/{orderId}/orderItems/{orderItemId} {
+      allow get, list: if isAdmin() || isParentOrderOwner(orderId);
+      allow create: if isAdmin() || isParentOrderOwner(orderId);
+      allow update, delete: if isAdmin() || isParentOrderOwner(orderId);
+    }
+    
+    /**
+     * @description Manages production tickets for orders.
+     * @path /production/{productionId}
+     * @allow (update) An assigned tailor updating the status of their assigned production ticket.
+     * @deny (list) A tailor trying to list all production tickets in the system.
+     * @principle Access is granted to admins or users whose UID matches the 'tailorId' on the document.
+     */
+    match /production/{productionId} {
+      allow get: if isAdmin() || (get(/databases/$(database)/documents/production/$(productionId)).data.tailorId == request.auth.uid);
+      allow list: if isAdmin(); // Tailors cannot list all jobs, only access their own via direct get.
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (get(/databases/$(database)/documents/production/$(productionId)).data.tailorId == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Manages product inventory.
+     * @path /inventory/{inventoryId}
+     * @allow (update) An admin updating the stock level for an inventory item.
+     * @deny (get) Any non-admin user trying to read inventory data.
+     * @principle Access is restricted to administrators only.
+     */
+    match /inventory/{inventoryId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------------------
+    // Administrative Roles
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Manages admin role grants. The existence of a document here makes a user an admin.
+     * @path /roles_admin/{userId}
+     * @allow (create) An existing admin granting another user admin privileges.
+     * @deny (create) A regular user trying to make themselves an admin.
+     * @principle Only existing admins can modify the list of admins.
+     */
+    match /roles_admin/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
