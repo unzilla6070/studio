@@ -32,14 +32,6 @@ import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { doc } from 'firebase/firestore';
 
-const adminNavLinks = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/orders', label: 'Orders', icon: ShoppingCart },
-  { href: '/admin/products', label: 'Products', icon: Package },
-  { href: '/admin/customers', label: 'Customers', icon: Users },
-  { href: '/admin/tailors', label: 'Tailors', icon: Scissors },
-];
-
 function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
     const { user, loading: authLoading } = useUser();
     const router = useRouter();
@@ -48,10 +40,10 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
 
     const userDocRef = useMemoFirebase(() => {
         if (!user || !firestore) return null;
-        return doc(firestore, `users/${user.uid}`);
+        return doc(firestore, 'users', user.uid);
     }, [user, firestore]);
 
-    const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(userDocRef);
+    const { data: userProfile, isLoading: profileLoading } = useDoc<AppUser>(userDocRef);
     
     useEffect(() => {
         const isLoading = authLoading || (user && profileLoading);
@@ -115,10 +107,10 @@ export default function AdminLayout({
 
   const userDocRef = useMemoFirebase(() => {
       if (!user || !firestore) return null;
-      return doc(firestore, `users/${user.uid}`);
+      return doc(firestore, 'users', user.uid);
   }, [user, firestore]);
   
-  const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(userDocRef);
+  const { data: userProfile, isLoading: profileLoading } = useDoc<AppUser>(userDocRef);
 
   const handleLogout = async () => {
     await logout();
