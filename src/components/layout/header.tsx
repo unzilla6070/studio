@@ -7,7 +7,6 @@ import {
   Mail,
   ShoppingCart,
   User,
-  Package,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +19,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Separator } from '../ui/separator';
 import { useCart } from '@/context/cart-context';
 import { Badge } from '../ui/badge';
+import Image from 'next/image';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -52,12 +52,9 @@ export function Header() {
           </a>
         </div>
       </div>
-      <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
+      <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <Package className="h-6 w-6 text-primary" />
-          <span className="font-bold font-headline text-lg text-primary">
-            Saram Collection
-          </span>
+           <Image src="/logo.png" alt="Saram Collection Logo" width={180} height={60} />
         </Link>
         {isMobile ? (
           <MobileNav cartCount={cartCount} />
@@ -109,10 +106,7 @@ function MobileNav({ cartCount }: { cartCount: number }) {
         <div className="flex flex-col h-full">
           <div className="p-4">
             <Link href="/" className="flex items-center space-x-2">
-              <Package className="h-6 w-6 text-primary" />
-              <span className="font-bold font-headline text-lg text-primary">
-                Saram Collection
-              </span>
+                <Image src="/logo.png" alt="Saram Collection Logo" width={150} height={50} />
             </Link>
           </div>
           <Separator />
