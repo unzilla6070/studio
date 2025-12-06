@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Metadata } from 'next';
 import { Shield } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
