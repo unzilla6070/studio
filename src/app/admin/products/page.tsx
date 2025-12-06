@@ -30,19 +30,17 @@ import {
 export default function AdminProductsPage() {
   return (
     <Card>
-      <CardHeader>
-        <div className="flex justify-between items-center">
-            <div>
-                <CardTitle className="font-headline text-2xl">Products</CardTitle>
-                <CardDescription>Manage your product catalog.</CardDescription>
-            </div>
-            <Button asChild>
-                <Link href="/admin/products/new">
-                    <PlusCircle className='mr-2 h-4 w-4' />
-                    Add Product
-                </Link>
-            </Button>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle className="font-headline text-2xl">Products</CardTitle>
+          <CardDescription>Manage your product catalog.</CardDescription>
         </div>
+        <Button asChild>
+          <Link href="/admin/products/new">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add Product
+          </Link>
+        </Button>
       </CardHeader>
       <CardContent>
         <Table>
@@ -89,7 +87,9 @@ export default function AdminProductsPage() {
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem>Edit</DropdownMenuItem>
                       <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                      <DropdownMenuItem className='text-destructive'>Delete</DropdownMenuItem>
+                      <DropdownMenuItem className="text-destructive">
+                        Delete
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
