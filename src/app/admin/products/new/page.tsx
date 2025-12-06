@@ -33,6 +33,10 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const productSchema = z.object({
     name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -52,6 +56,8 @@ type ProductFormValues = z.infer<typeof productSchema>;
 export default function NewProductPage() {
     const { toast } = useToast();
     const router = useRouter();
+    const firestore = useFirestore();
+    
     const form = useForm<ProductFormValues>({
         resolver: zodResolver(productSchema),
         defaultValues: {
@@ -71,25 +77,84 @@ export default function NewProductPage() {
     const imageUrl = form.watch('imageUrl');
 
     const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
-        // TODO: Implement Firestore logic to save the product
-        console.log(data);
-        toast({
-            title: 'Product Created (Simulated)',
-            description: `${data.name} has been added to the catalog.`,
-        });
-        // In a real scenario, you'd get the new product ID and redirect to its edit page
-        // For now, we'll just go back to the product list
-        router.push('/admin/products');
+        if (!firestore) {
+            toast({
+                title: 'Error',
+                description: 'Firestore is not available. Please try again later.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        try {
+            const productCollectionRef = collection(firestore, 'products');
+            
+            const newProductData = {
+                name: data.name,
+                description: data.description,
+                price: data.price,
+                category: data.category,
+                type: data.type,
+                fabric: data.fabric,
+                colors: data.colors.split(',').map(s => s.trim()),
+                sizes: data.sizes.split(',').map(s => s.trim()),
+                image: {
+                    imageUrl: data.imageUrl,
+                    imageHint: data.imageHint,
+                    // You might want to add more fields like description here from a separate form field
+                    description: `Image of ${data.name}`,
+                },
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+            };
+
+            await addDoc(productCollectionRef, newProductData)
+             .catch((serverError) => {
+                const permissionError = new FirestorePermissionError({
+                  path: productCollectionRef.path,
+                  operation: 'create',
+                  requestResourceData: newProductData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+                // Re-throw to be caught by the outer try-catch
+                throw permissionError;
+            });
+
+            toast({
+                title: 'Product Created!',
+                description: `${data.name} has been successfully added to the catalog.`,
+            });
+            
+            router.push('/admin/products');
+
+        } catch (error: any) {
+            console.error("Error adding document: ", error);
+            toast({
+                title: 'Failed to Create Product',
+                description: error.message || 'An unexpected error occurred.',
+                variant: 'destructive',
+            });
+        }
     };
     
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-headline font-semibold">Add New Product</h1>
+            <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting ? 'Saving...' : 'Save Product'}
+                </Button>
+            </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 space-y-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline text-2xl">Product Details</CardTitle>
+                        <CardTitle>Product Details</CardTitle>
                         <CardDescription>Enter the main details for your new product.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -134,9 +199,9 @@ export default function NewProductPage() {
                         />
                     </CardContent>
                 </Card>
-                <Card className="mt-8">
+                <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline text-2xl">Media</CardTitle>
+                        <CardTitle>Media</CardTitle>
                         <CardDescription>Provide image details for the product.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -177,7 +242,6 @@ export default function NewProductPage() {
                                         fill 
                                         className="object-cover"
                                         onError={(e) => {
-                                            // You can add a placeholder image or hide the preview on error
                                             e.currentTarget.style.display = 'none';
                                         }}
                                     />
@@ -190,7 +254,7 @@ export default function NewProductPage() {
             <div className="lg:col-span-1 space-y-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline text-xl">Organization</CardTitle>
+                        <CardTitle>Organization</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <FormField
@@ -278,13 +342,11 @@ export default function NewProductPage() {
                         />
                     </CardContent>
                 </Card>
-                <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
-                    <Button type="submit">Save Product</Button>
-                </div>
             </div>
         </div>
       </form>
     </Form>
   );
 }
+
+    

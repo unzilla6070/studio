@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -21,17 +22,16 @@ import {
   ShoppingCart,
   Scissors,
   LogOut,
-  ShieldAlert,
   Shirt,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useUser, useDoc } from '@/firebase';
+import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { logout } from '@/firebase/auth/auth-provider';
 import type { User as AppUser } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import Image from 'next/image';
+import { doc } from 'firebase/firestore';
 
 const adminNavLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -42,15 +42,17 @@ const adminNavLinks = [
 ];
 
 function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
-    const { user, loading: authLoading } = useUser();
+    const { user, isUserLoading: authLoading } = useUser();
     const router = useRouter();
     const { toast } = useToast();
+    const firestore = useFirestore();
 
-    // The user doc is fetched to check for the 'Admin' role.
-    const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(
-        user ? `users/${user.uid}` : null,
-        ''
-    );
+    const userDocRef = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        return doc(firestore, 'users', user.uid);
+    }, [user, firestore]);
+
+    const { data: userProfile, isLoading: profileLoading } = useDoc<AppUser>(userDocRef);
     
     useEffect(() => {
         const isLoading = authLoading || (user && profileLoading);
@@ -65,20 +67,29 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
             router.replace('/login');
             return;
         }
-
-        if (userProfile?.role !== 'Admin') {
+        
+        // This is the critical check. We ensure userProfile is loaded before checking the role.
+        if (userProfile && userProfile.role !== 'Admin') {
             toast({
                 title: 'Permission Denied',
                 description: 'You do not have permission to access the admin dashboard.',
                 variant: 'destructive',
             });
              router.replace('/account');
+        } else if (!userProfile && !profileLoading && user) {
+            // This case handles if the user exists in Auth but not in Firestore user collection.
+            toast({
+                title: 'Permission Denied',
+                description: 'User profile not found or does not have Admin role.',
+                variant: 'destructive',
+            });
+            router.replace('/account');
         }
 
     }, [user, userProfile, authLoading, profileLoading, router, toast]);
 
-    // While loading, show a skeleton UI.
-    if (authLoading || (user && profileLoading)) {
+    const isLoading = authLoading || (user && profileLoading);
+    if (isLoading) {
         return (
             <div className="flex min-h-screen items-center justify-center">
                 <div className="flex items-center space-x-4">
@@ -91,13 +102,12 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
             </div>
         )
     }
-
-    // If user is not logged in or not an admin, render null to prevent flicker.
-    if (!user || userProfile?.role !== 'Admin') {
-        return null;
+    
+    // Render children only if user is logged in AND is an admin.
+    if (!user || !userProfile || userProfile.role !== 'Admin') {
+        return null; // Render nothing while redirecting
     }
 
-    // If user is an admin, render the admin layout.
     return <>{children}</>;
 }
 
@@ -108,12 +118,16 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, loading: authLoading } = useUser();
-  const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(
-    user ? `users/${user.uid}` : null,
-    ''
-  );
+  const { user, isUserLoading: authLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
+
+  const userDocRef = useMemoFirebase(() => {
+      if (!user || !firestore) return null;
+      return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  
+  const { data: userProfile, isLoading: profileLoading } = useDoc<AppUser>(userDocRef);
 
   const handleLogout = async () => {
     await logout();
@@ -204,3 +218,5 @@ export default function AdminLayout({
     </AdminProtectionLayer>
   );
 }
+
+    
