@@ -41,7 +41,7 @@ const adminNavLinks = [
 ];
 
 function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
-    const { user, loading: authLoading } = useUser();
+    const { user, isUserLoading: authLoading } = useUser();
     const router = useRouter();
     const { toast } = useToast();
     const firestore = useFirestore();
@@ -78,7 +78,6 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
 
     }, [user, userProfile, authLoading, profileLoading, router, toast]);
 
-    // While loading, show a skeleton UI.
     const isLoading = authLoading || (user && profileLoading);
     if (isLoading) {
         return (
@@ -94,12 +93,10 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
         )
     }
 
-    // If user is not logged in or not an admin, render null to prevent flicker.
     if (!user || userProfile?.role !== 'Admin') {
         return null;
     }
 
-    // If user is an admin, render the admin layout.
     return <>{children}</>;
 }
 
@@ -110,7 +107,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, loading: authLoading } = useUser();
+  const { user, isUserLoading: authLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
 
