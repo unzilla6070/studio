@@ -21,7 +21,7 @@ import {
   ShoppingCart,
   Scissors,
   LogOut,
-  ShieldAlert,
+  Shirt,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useUser, useDoc, useMemoFirebase } from '@/firebase';
@@ -30,9 +30,8 @@ import type { User as AppUser } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import Image from 'next/image';
-import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 const adminNavLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -113,6 +112,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { user, loading: authLoading } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
 
   const userDocRef = useMemoFirebase(() => {
       if (!user || !firestore) return null;
@@ -120,7 +120,6 @@ export default function AdminLayout({
   }, [user, firestore]);
   
   const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(userDocRef);
-  const router = useRouter();
 
   const handleLogout = async () => {
     await logout();
@@ -135,9 +134,9 @@ export default function AdminLayout({
         <div className="flex min-h-screen">
           <Sidebar collapsible="icon">
             <SidebarHeader>
-              <div className="flex items-center gap-2 p-2">
-                 <Image src="/logo.png" alt="Saram Collection Logo" width={150} height={50} className="group-data-[collapsible=icon]:hidden"/>
-                 <Image src="/logo-icon.png" alt="Saram Collection Logo" width={32} height={32} className="hidden group-data-[collapsible=icon]:block"/>
+              <div className="flex items-center gap-2 p-2 justify-center">
+                 <Link href="/" className="group-data-[collapsible=icon]:hidden font-bold font-headline text-lg text-sidebar-foreground">Saram Collection</Link>
+                 <Link href="/" className="hidden group-data-[collapsible=icon]:block"><Shirt /></Link>
               </div>
             </SidebarHeader>
             <SidebarContent>
