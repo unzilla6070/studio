@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -35,9 +36,11 @@ export default function AdminProductsPage() {
                 <CardTitle className="font-headline text-2xl">Products</CardTitle>
                 <CardDescription>Manage your product catalog.</CardDescription>
             </div>
-            <Button>
-                <PlusCircle className='mr-2 h-4 w-4' />
-                Add Product
+            <Button asChild>
+                <Link href="/admin/products/new">
+                    <PlusCircle className='mr-2 h-4 w-4' />
+                    Add Product
+                </Link>
             </Button>
         </div>
       </CardHeader>
