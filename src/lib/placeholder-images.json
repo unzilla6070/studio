@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A stylish woman in a modern, elegant outfit posing in a minimalist setting.",
+      "imageUrl": "https://images.unsplash.com/photo-1562572159-4efc207f5aff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxmYXNoaW9uJTIwbW9kZWx8ZW58MHx8fHwxNzY1MDE3MTk5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion model"
+    },
+    {
+      "id": "product-1",
+      "description": "A detailed shot of a teal-colored fabric with intricate embroidery.",
+      "imageUrl": "https://images.unsplash.com/photo-1764437835735-ae4b70517768?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0ZWFsJTIwZmFicmljfGVufDB8fHx8MTc2NTA1NjQ3MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "teal fabric"
+    },
+    {
+      "id": "product-2",
+      "description": "A men's unstitched cream-colored suit fabric, elegantly folded.",
+      "imageUrl": "https://images.unsplash.com/photo-1742816165627-6bcf56e747b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjcmVhbSUyMGZhYnJpY3xlbnwwfHx8fDE3NjUwNTY0NzF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cream fabric"
+    },
+    {
+      "id": "product-3",
+      "description": "A woman's stitched dress in a soft beige color, hanging on a rack.",
+      "imageUrl": "https://images.unsplash.com/photo-1762395500128-2af29da28c3c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxiZWlnZSUyMGRyZXNzfGVufDB8fHx8MTc2NTAxOTYxOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beige dress"
+    },
+    {
+      "id": "product-4",
+      "description": "Close-up of a vibrant floral print on an unstitched lawn fabric.",
+      "imageUrl": "https://images.unsplash.com/photo-1608768390046-f0c5c0a896cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxmbG9yYWwlMjBmYWJyaWN8ZW58MHx8fHwxNzY1MDU2NDcxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "floral fabric"
+    },
+    {
+      "id": "product-5",
+      "description": "A luxurious men's waistcoat in a muted teal color.",
+      "imageUrl": "https://images.unsplash.com/photo-1754577060078-21315dd188c8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtZW5zJTIwd2Fpc3Rjb2F0fGVufDB8fHx8MTc2NTA1NjQ3MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mens waistcoat"
+    },
+    {
+      "id": "product-6",
+      "description": "A flowing women's gown with delicate beadwork.",
+      "imageUrl": "https://images.unsplash.com/photo-1710023177946-94b99710b271?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxldmVuaW5nJTIwZ293bnxlbnwwfHx8fDE3NjUwMTYyMzB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "evening gown"
+    },
+    {
+      "id": "product-7",
+      "description": "A classic men's kurta in a crisp white cotton.",
+      "imageUrl": "https://images.unsplash.com/photo-1734418041662-ffd756053bb8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx3aGl0ZSUyMGt1cnRhfGVufDB8fHx8MTc2NDk1MjYwNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "white kurta"
+    },
+    {
+      "id": "product-8",
+      "description": "Unstitched silk fabric with a geometric pattern.",
+      "imageUrl": "https://images.unsplash.com/photo-1606689282586-9b01aa10f69d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzaWxrJTIwZmFicmljfGVufDB8fHx8MTc2NTA1MjkxNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "silk fabric"
+    }
+  ]
 }
