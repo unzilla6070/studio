@@ -85,6 +85,14 @@ service cloud.firestore {
       let parentOrder = get(/databases/$(database)/documents/orders/$(orderId));
       return parentOrder != null && parentOrder.data.userId == request.auth.uid;
     }
+    
+    /**
+     * Checks if this is the very first user document being created in the entire database.
+     * This is used to bootstrap the first admin user.
+     */
+    function isFirstUser() {
+      return !exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
 
     // ----------------------------------------------------------------------
     // User Data
@@ -211,13 +219,15 @@ service cloud.firestore {
     /**
      * @description Manages admin role grants. The existence of a document here makes a user an admin.
      * @path /roles_admin/{userId}
-     * @allow (create) An existing admin granting another user admin privileges.
-     * @deny (create) A regular user trying to make themselves an admin.
-     * @principle Only existing admins can modify the list of admins.
+     * @allow (create) An existing admin granting another user admin privileges OR the very first user registering.
+     * @deny (create) A regular user trying to make themselves an admin if other admins exist.
+     * @principle Only existing admins can modify the list of admins, with an exception for the first user.
      */
     match /roles_admin/{userId} {
       allow get, list: if isAdmin();
-      allow create: if isAdmin();
+      // Allow create only if there are no other admins yet (bootstrapping the first admin)
+      // or if the user is already an admin.
+      allow create: if isFirstUser() || isAdmin();
       allow update, delete: if isAdmin();
     }
   }

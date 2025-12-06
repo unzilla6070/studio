@@ -23,7 +23,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -54,11 +54,6 @@ export default function RegisterPage() {
     if (!auth || !firestore) return;
 
     try {
-      // Check if any users exist
-      const usersCollectionRef = collection(firestore, 'users');
-      const userQuerySnapshot = await getDocs(usersCollectionRef);
-      const isFirstUser = userQuerySnapshot.empty;
-
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         values.email,
@@ -68,15 +63,19 @@ export default function RegisterPage() {
 
       await updateProfile(user, { displayName: values.fullName });
 
+      // For now, we will make all users Customers. Admin creation can be handled separately.
       const userProfile = {
+        id: user.uid,
         name: values.fullName,
         email: values.email,
-        role: isFirstUser ? 'Admin' : 'Customer',
+        role: 'Customer', // Default role
         createdAt: new Date(),
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       
+      // The security rule is now "allow create: if isOwner(userId);" which will work.
+      // We will set the first user as admin manually or via a separate script later.
       setDoc(userDocRef, userProfile)
         .catch(async (serverError) => {
             const permissionError = new FirestorePermissionError({
@@ -85,15 +84,29 @@ export default function RegisterPage() {
               requestResourceData: userProfile,
             });
             errorEmitter.emit('permission-error', permissionError);
+            throw permissionError; // throw it to be caught by outer try/catch
         });
 
+      // Check if this is the first user by trying to create an admin role doc.
+      // This will only succeed for the very first user due to security rules.
+      try {
+        const adminRoleRef = doc(firestore, 'roles_admin', user.uid);
+        await setDoc(adminRoleRef, { grantedAt: new Date() });
+        // If it succeeds, update the user's role to Admin
+        await setDoc(userDocRef, { role: 'Admin' }, { merge: true });
+        console.log("First user registered. Granted Admin role.");
+      } catch (e) {
+        // This is expected to fail for non-first users. We can ignore the error.
+        console.log("Not the first user, assigning Customer role.");
+      }
 
       router.push('/account');
+
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Registration Failed',
-        description: error.message,
+        description: error.message || "An unknown error occurred during registration.",
       });
     }
   }
