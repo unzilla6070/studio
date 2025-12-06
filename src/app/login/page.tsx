@@ -10,6 +10,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Metadata } from 'next';
+import { Shield } from 'lucide-react';
 
 export const metadata: Metadata = {
     title: 'Login - Saram Collection',
@@ -60,6 +61,12 @@ export default function LoginPage() {
             Don&apos;t have an account?{' '}
             <Link href="/register" className="underline">
               Sign up
+            </Link>
+          </div>
+          <div className="mt-6 text-center text-sm">
+            <Link href="/admin" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors">
+              <Shield className="h-4 w-4" />
+              Admin Login
             </Link>
           </div>
         </CardContent>
