@@ -14,6 +14,25 @@ export type Product = {
   variants?: Variant[];
 };
 
+export type CartItem = {
+  product: Product;
+  quantity: number;
+  stitchingDetails?: StitchingDetails;
+};
+
+export type StitchingDetails = {
+  type: 'standard' | 'custom';
+  profileId?: string;
+  measurements?: {
+    chest: string;
+    waist: string;
+    sleeveLength: string;
+    shirtLength: string;
+  };
+  sleeveStyle: string;
+  notes: string;
+};
+
 export type Variant = {
   id: string;
   color: string;

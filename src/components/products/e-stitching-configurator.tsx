@@ -22,7 +22,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Product, MeasurementProfile } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useToast } from '@/hooks/use-toast';
+import { useCart } from '@/context/cart-context';
 import { ShoppingCart, Scissors } from 'lucide-react';
 
 type EStitchingConfiguratorProps = {
@@ -31,7 +31,7 @@ type EStitchingConfiguratorProps = {
 };
 
 export function EStitchingConfigurator({ product, measurementProfiles }: EStitchingConfiguratorProps) {
-  const { toast } = useToast();
+  const { addToCart } = useCart();
   const [stitchingType, setStitchingType] = useState<'standard' | 'custom' | null>(null);
   const [selectedProfile, setSelectedProfile] = useState<string>('');
   const [customMeasurements, setCustomMeasurements] = useState({
@@ -44,11 +44,19 @@ export function EStitchingConfigurator({ product, measurementProfiles }: EStitch
   const [notes, setNotes] = useState<string>('');
 
   const handleAddToCart = (withStitching: boolean) => {
-    // In a real app, this would dispatch an action to a cart context/store
-    toast({
-      title: 'Added to Cart!',
-      description: `${product.name} ${withStitching ? 'with custom stitching' : ''} has been added to your cart.`,
-    });
+    if (withStitching) {
+        const stitchingDetails = {
+            type: stitchingType!,
+            profileId: stitchingType === 'standard' ? selectedProfile : undefined,
+            measurements: stitchingType === 'custom' ? customMeasurements : undefined,
+            sleeveStyle,
+            notes,
+        };
+        addToCart(product, 1, stitchingDetails);
+
+    } else {
+        addToCart(product, 1);
+    }
   };
 
   const handleMeasurementChange = (e: React.ChangeEvent<HTMLInputElement>) => {
