@@ -23,7 +23,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -54,6 +54,11 @@ export default function RegisterPage() {
     if (!auth || !firestore) return;
 
     try {
+      // Check if any users exist
+      const usersCollectionRef = collection(firestore, 'users');
+      const userQuerySnapshot = await getDocs(usersCollectionRef);
+      const isFirstUser = userQuerySnapshot.empty;
+
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         values.email,
@@ -66,7 +71,7 @@ export default function RegisterPage() {
       const userProfile = {
         name: values.fullName,
         email: values.email,
-        role: 'Customer',
+        role: isFirstUser ? 'Admin' : 'Customer',
         createdAt: new Date(),
       };
       
