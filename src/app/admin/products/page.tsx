@@ -19,7 +19,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { products } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle, Package } from 'lucide-react';
 import {
@@ -29,11 +28,21 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import type { Product } from '@/lib/types';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
-// We'll use a client component to potentially fetch real data later
-// For now, we use the mock data to determine the state.
 export default function AdminProductsPage() {
-  const hasProducts = products && products.length > 0;
+  const firestore = useFirestore();
+  const productsCollectionRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'products');
+  }, [firestore]);
+
+  const { data: products, isLoading } = useCollection<Product>(productsCollectionRef);
+
+  const hasProducts = !isLoading && products && products.length > 0;
 
   return (
     <Card>
@@ -50,7 +59,13 @@ export default function AdminProductsPage() {
         </Button>
       </CardHeader>
       <CardContent>
-        {hasProducts ? (
+        {isLoading ? (
+            <div className="space-y-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+            </div>
+        ) : hasProducts ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -73,9 +88,9 @@ export default function AdminProductsPage() {
                       alt={product.name}
                       className="aspect-square rounded-md object-cover"
                       height="64"
-                      src={product.image.imageUrl}
+                      src={product.image?.imageUrl || `https://picsum.photos/seed/${product.id}/64/64`}
                       width="64"
-                      data-ai-hint={product.image.imageHint}
+                      data-ai-hint={product.image?.imageHint || 'product photo'}
                     />
                   </TableCell>
                   <TableCell className="font-medium">{product.name}</TableCell>
