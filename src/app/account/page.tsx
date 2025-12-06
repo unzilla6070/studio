@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -9,19 +11,57 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'My Account - Saram Collection',
-    description: 'Manage your orders, measurements, and profile.',
-};
+import { useUser } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AccountPage() {
-  const userName = 'Zainab Ahmed'; // Mock user name
+  const { user, loading } = useUser();
+
+  if (loading) {
+    return (
+        <div className="container mx-auto px-4 py-12">
+            <div className="space-y-8">
+                <div>
+                    <Skeleton className="h-10 w-1/2" />
+                    <Skeleton className="h-4 w-1/3 mt-2" />
+                </div>
+                <div className="grid md:grid-cols-2 gap-8">
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-8 w-3/4" />
+                            <Skeleton className="h-4 w-1/2 mt-2" />
+                        </CardHeader>
+                        <CardContent>
+                             <div className="space-y-2">
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-2/3" />
+                            </div>
+                            <Skeleton className="h-10 w-36 mt-4" />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-8 w-3/4" />
+                            <Skeleton className="h-4 w-1/2 mt-2" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-full" />
+                                <Skeleton className="h-4 w-2/3" />
+                            </div>
+                            <Skeleton className="h-10 w-40 mt-4" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    )
+  }
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold font-headline">Welcome back, {userName}!</h1>
+        <h1 className="text-3xl font-bold font-headline">Welcome back, {user?.displayName || 'Valued Customer'}!</h1>
         <p className="text-muted-foreground">Here's a quick overview of your account.</p>
       </div>
 

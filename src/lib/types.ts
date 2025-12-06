@@ -42,7 +42,7 @@ export type Order = {
   status: 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
   productionStatus?: 'Pending' | 'In Production' | 'Stitching Complete' | 'Quality Check';
   tailorId?: string;
-  createdAt: Date;
+  createdAt: any;
 };
 
 export type User = {
@@ -50,4 +50,5 @@ export type User = {
   name: string;
   email: string;
   role: 'Customer' | 'Tailor' | 'Admin';
+  createdAt?: any;
 };

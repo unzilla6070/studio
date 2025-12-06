@@ -1,15 +1,39 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'My Profile - Saram Collection',
-    description: 'View and edit your personal information.',
-};
+import { useUser } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProfilePage() {
+    const { user, loading } = useUser();
+
+    if (loading) {
+        return (
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-8 w-1/3" />
+                    <Skeleton className="h-4 w-2/3 mt-2" />
+                </CardHeader>
+                <CardContent className='space-y-6'>
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                           <Skeleton className="h-4 w-20" />
+                           <Skeleton className="h-10 w-full" />
+                        </div>
+                        <div className="space-y-2">
+                           <Skeleton className="h-4 w-20" />
+                           <Skeleton className="h-10 w-full" />
+                        </div>
+                    </div>
+                    <Skeleton className="h-10 w-28" />
+                </CardContent>
+            </Card>
+        )
+    }
+
     return (
         <Card>
             <CardHeader>
@@ -20,11 +44,11 @@ export default function ProfilePage() {
                 <div className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="full-name">Full Name</Label>
-                        <Input id="full-name" defaultValue="Zainab Ahmed" />
+                        <Input id="full-name" defaultValue={user?.displayName || ''} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
-                        <Input id="email" type="email" defaultValue="zainab@example.com" disabled />
+                        <Input id="email" type="email" defaultValue={user?.email || ''} disabled />
                     </div>
                 </div>
                 <Button>Save Changes</Button>
