@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Phone, Mail } from 'lucide-react';
-import Image from 'next/image';
 
 export function Footer() {
   return (
@@ -9,7 +8,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4">
             <Link href="/" className="flex items-center space-x-2">
-               <Image src="/logo.png" alt="Saram Collection Logo" width={180} height={60} />
+               <span className="font-bold font-headline text-2xl">Saram Collection</span>
             </Link>
             <p className="text-sm text-muted-foreground">
               Premium stitched and unstitched garments for men and women.
