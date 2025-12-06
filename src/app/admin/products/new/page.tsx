@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 const productSchema = z.object({
     name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -66,6 +67,8 @@ export default function NewProductPage() {
             imageHint: '',
         },
     });
+
+    const imageUrl = form.watch('imageUrl');
 
     const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
         // TODO: Implement Firestore logic to save the product
@@ -164,6 +167,23 @@ export default function NewProductPage() {
                                 </FormItem>
                             )}
                         />
+                        {imageUrl && (
+                            <div className="mt-4">
+                                <Label>Image Preview</Label>
+                                <div className="mt-2 relative aspect-[3/4] w-full max-w-sm mx-auto rounded-lg overflow-hidden border">
+                                    <Image 
+                                        src={imageUrl} 
+                                        alt="Product image preview" 
+                                        fill 
+                                        className="object-cover"
+                                        onError={(e) => {
+                                            // You can add a placeholder image or hide the preview on error
+                                            e.currentTarget.style.display = 'none';
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
             </div>
