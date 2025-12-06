@@ -77,7 +77,7 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
             });
              router.replace('/account');
         } else if (!userProfile && !profileLoading && user) {
-            // This case handles if the user exists in Auth but not in Firestore user collection.
+            // This case handles if the user exists in Auth but not in Firestore user collection or is not an Admin.
             toast({
                 title: 'Permission Denied',
                 description: 'User profile not found or does not have Admin role.',
@@ -218,5 +218,3 @@ export default function AdminLayout({
     </AdminProtectionLayer>
   );
 }
-
-    
