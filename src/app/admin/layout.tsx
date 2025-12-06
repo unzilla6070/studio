@@ -22,6 +22,7 @@ import {
   Scissors,
   LogOut,
   ShieldAlert,
+  Shirt,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useUser, useDoc } from '@/firebase';
@@ -127,9 +128,9 @@ export default function AdminLayout({
         <div className="flex min-h-screen">
           <Sidebar collapsible="icon">
             <SidebarHeader>
-              <div className="flex items-center gap-2 p-2">
-                 <Image src="/logo.png" alt="Saram Collection Logo" width={150} height={50} className="group-data-[collapsible=icon]:hidden"/>
-                 <Image src="/logo-icon.png" alt="Saram Collection Logo" width={32} height={32} className="hidden group-data-[collapsible=icon]:block"/>
+              <div className="flex items-center gap-2 p-2 justify-center">
+                 <Link href="/" className="group-data-[collapsible=icon]:hidden font-bold font-headline text-lg text-sidebar-foreground">Saram Collection</Link>
+                 <Link href="/" className="hidden group-data-[collapsible=icon]:block"><Shirt /></Link>
               </div>
             </SidebarHeader>
             <SidebarContent>

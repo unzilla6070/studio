@@ -54,7 +54,7 @@ export function Header() {
       </div>
       <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-           <Image src="/logo.png" alt="Saram Collection Logo" width={180} height={60} />
+           <span className="font-bold font-headline text-2xl">Saram Collection</span>
         </Link>
         {isMobile ? (
           <MobileNav cartCount={cartCount} />
@@ -106,7 +106,7 @@ function MobileNav({ cartCount }: { cartCount: number }) {
         <div className="flex flex-col h-full">
           <div className="p-4">
             <Link href="/" className="flex items-center space-x-2">
-                <Image src="/logo.png" alt="Saram Collection Logo" width={150} height={50} />
+                <span className="font-bold font-headline text-xl">Saram Collection</span>
             </Link>
           </div>
           <Separator />
