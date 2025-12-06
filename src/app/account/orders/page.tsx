@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -29,48 +30,50 @@ export default function MyOrdersPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-3xl">My Orders</CardTitle>
+        <CardTitle className="font-headline text-2xl md:text-3xl">My Orders</CardTitle>
         <CardDescription>
           Here's a list of your past and current orders.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Order ID</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Total</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Production Status</TableHead>
-              <TableHead></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {userOrders.map((order) => (
-              <TableRow key={order.id}>
-                <TableCell className="font-medium">{order.id}</TableCell>
-                <TableCell>{order.createdAt.toLocaleDateString()}</TableCell>
-                <TableCell>PKR {order.total.toLocaleString()}</TableCell>
-                <TableCell>
-                  <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'}>{order.status}</Badge>
-                </TableCell>
-                <TableCell>
-                  {order.productionStatus ? (
-                    <Badge variant="outline">{order.productionStatus}</Badge>
-                  ) : (
-                    'N/A'
-                  )}
-                </TableCell>
-                <TableCell>
-                    <Button asChild variant="ghost" size="sm">
-                        <Link href="#">View Details</Link>
-                    </Button>
-                </TableCell>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order ID</TableHead>
+                <TableHead className="hidden sm:table-cell">Date</TableHead>
+                <TableHead>Total</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="hidden md:table-cell">Production</TableHead>
+                <TableHead></TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {userOrders.map((order) => (
+                <TableRow key={order.id}>
+                  <TableCell className="font-medium">{order.id}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{order.createdAt.toLocaleDateString()}</TableCell>
+                  <TableCell>PKR {order.total.toLocaleString()}</TableCell>
+                  <TableCell>
+                    <Badge variant={order.status === 'Delivered' ? 'default' : 'secondary'}>{order.status}</Badge>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {order.productionStatus ? (
+                      <Badge variant="outline">{order.productionStatus}</Badge>
+                    ) : (
+                      'N/A'
+                    )}
+                  </TableCell>
+                  <TableCell>
+                      <Button asChild variant="ghost" size="sm">
+                          <Link href="#">Details</Link>
+                      </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   );

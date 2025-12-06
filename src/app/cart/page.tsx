@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -39,57 +40,60 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold font-headline mb-8">Your Shopping Cart</h1>
-      <div className="grid lg:grid-cols-3 gap-12">
+    <div className="container mx-auto px-4 py-8 md:py-12">
+      <h1 className="text-2xl md:text-3xl font-bold font-headline mb-8">Your Shopping Cart</h1>
+      <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
         <div className="lg:col-span-2">
             <Card>
                 <CardContent className="p-0">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                        <TableHead>Product</TableHead>
-                        <TableHead>Price</TableHead>
-                        <TableHead>Quantity</TableHead>
-                        <TableHead>Total</TableHead>
-                        <TableHead></TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {cartItems.map((item, index) => (
-                        <TableRow key={index}>
-                            <TableCell>
-                                <div className="flex items-center gap-4">
-                                    <Image
-                                        src={item.product.image.imageUrl}
-                                        alt={item.product.name}
-                                        width={80}
-                                        height={107}
-                                        className="rounded-md object-cover"
-                                    />
-                                    <div>
-                                        <p className="font-medium">{item.product.name}</p>
-                                        <p className="text-sm text-muted-foreground">{item.product.fabric}</p>
-                                        {item.stitchingDetails && <p className="text-sm text-muted-foreground">With E-Stitching</p>}
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                            <TableHead className="w-[40%] sm:w-auto">Product</TableHead>
+                            <TableHead className="hidden sm:table-cell">Price</TableHead>
+                            <TableHead>Qty</TableHead>
+                            <TableHead className="hidden sm:table-cell">Total</TableHead>
+                            <TableHead></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {cartItems.map((item, index) => (
+                            <TableRow key={index}>
+                                <TableCell>
+                                    <div className="flex items-center gap-2 sm:gap-4">
+                                        <Image
+                                            src={item.product.image.imageUrl}
+                                            alt={item.product.name}
+                                            width={64}
+                                            height={85}
+                                            className="rounded-md object-cover w-16 h-auto sm:w-20"
+                                        />
+                                        <div>
+                                            <p className="font-medium text-sm sm:text-base">{item.product.name}</p>
+                                            <p className="text-xs sm:text-sm text-muted-foreground">{item.product.fabric}</p>
+                                            {item.stitchingDetails && <p className="text-xs sm:text-sm text-muted-foreground">With E-Stitching</p>}
+                                            <p className="sm:hidden mt-1 font-semibold">PKR {item.product.price.toLocaleString()}</p>
+                                        </div>
                                     </div>
-                                </div>
-                            </TableCell>
-                            <TableCell>PKR {item.product.price.toLocaleString()}</TableCell>
-                            <TableCell>{item.quantity}</TableCell>
-                            <TableCell>PKR {(item.product.price * item.quantity).toLocaleString()}</TableCell>
-                            <TableCell>
-                                <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.product.id)}>
-                                    <Trash className="h-4 w-4" />
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                                </TableCell>
+                                <TableCell className="hidden sm:table-cell">PKR {item.product.price.toLocaleString()}</TableCell>
+                                <TableCell>{item.quantity}</TableCell>
+                                <TableCell className="hidden sm:table-cell">PKR {(item.product.price * item.quantity).toLocaleString()}</TableCell>
+                                <TableCell>
+                                    <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.product.id)}>
+                                        <Trash className="h-4 w-4" />
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
                 </CardContent>
             </Card>
         </div>
-        <div>
+        <div className="lg:sticky lg:top-24">
           <Card>
             <CardHeader>
               <CardTitle className="font-headline text-xl">Order Summary</CardTitle>

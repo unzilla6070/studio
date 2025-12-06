@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -25,7 +26,7 @@ export default function MeasurementsPage() {
     <div className="space-y-8">
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline text-3xl">Measurement Profiles</CardTitle>
+          <CardTitle className="font-headline text-2xl md:text-3xl">Measurement Profiles</CardTitle>
           <CardDescription>
             Manage your saved measurements for a seamless E-Stitching experience.
           </CardDescription>
@@ -57,7 +58,7 @@ export default function MeasurementsPage() {
       
       <Card>
         <CardHeader>
-            <CardTitle className="font-headline text-2xl flex items-center gap-2"><PlusCircle className="h-6 w-6"/> Add New Profile</CardTitle>
+            <CardTitle className="font-headline text-xl md:text-2xl flex items-center gap-2"><PlusCircle className="h-6 w-6"/> Add New Profile</CardTitle>
             <CardDescription>
                 Save a new set of measurements for future use.
             </CardDescription>

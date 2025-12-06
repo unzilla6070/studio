@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -34,7 +35,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="bg-primary text-primary-foreground py-2 text-sm">
+      <div className="bg-primary text-primary-foreground py-2 text-xs sm:text-sm">
         <div className="container mx-auto px-4 flex justify-center md:justify-end items-center gap-4">
           <a
             href="tel:+923222189550"
@@ -52,9 +53,9 @@ export function Header() {
           </a>
         </div>
       </div>
-      <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
+      <div className="container mx-auto flex h-16 md:h-20 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-           <span className="font-bold font-headline text-2xl">Saram Collection</span>
+           <span className="font-bold font-headline text-xl sm:text-2xl">Saram Collection</span>
         </Link>
         {isMobile ? (
           <MobileNav cartCount={cartCount} />
@@ -71,7 +72,7 @@ export function Header() {
                 </Link>
               ))}
             </nav>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 md:gap-4">
               <Button variant="ghost" size="icon" asChild>
                 <Link href="/cart" className="relative">
                   {cartCount > 0 && <Badge className="absolute -right-2 -top-2 h-5 w-5 justify-center p-0">{cartCount}</Badge>}
@@ -97,12 +98,21 @@ function MobileNav({ cartCount }: { cartCount: number }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <Menu className="h-5 w-5" />
-          <span className="sr-only">Toggle Menu</span>
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" asChild>
+                <Link href="/cart" className="relative">
+                  {cartCount > 0 && <Badge className="absolute -right-2 -top-2 h-5 w-5 justify-center p-0">{cartCount}</Badge>}
+                  <ShoppingCart className="h-5 w-5" />
+                  <span className="sr-only">Shopping Cart</span>
+                </Link>
+            </Button>
+            <Button variant="ghost" size="icon">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle Menu</span>
+            </Button>
+        </div>
       </SheetTrigger>
-      <SheetContent side="left">
+      <SheetContent side="left" className="w-full max-w-sm">
         <div className="flex flex-col h-full">
           <div className="p-4">
             <Link href="/" className="flex items-center space-x-2">
@@ -124,21 +134,14 @@ function MobileNav({ cartCount }: { cartCount: number }) {
           </nav>
           <Separator />
           <div className="p-4 mt-auto">
-            <div className="flex items-center gap-4">
-               <Button variant="outline" size="icon" asChild className="w-full relative">
-                <Link href="/cart">
-                   {cartCount > 0 && <Badge className="absolute -right-2 -top-2 h-5 w-5 justify-center p-0">{cartCount}</Badge>}
-                  <ShoppingCart className="h-5 w-5 mr-2" />
-                  Cart
-                </Link>
-              </Button>
-              <Button variant="outline" size="icon" asChild className="w-full">
-                <Link href="/login">
-                  <User className="h-5 w-5 mr-2" />
-                  Login
-                </Link>
-              </Button>
-            </div>
+             <SheetClose asChild>
+                 <Button variant="outline" asChild className="w-full">
+                    <Link href="/login">
+                      <User className="h-5 w-5 mr-2" />
+                      Login / My Account
+                    </Link>
+                </Button>
+            </SheetClose>
           </div>
         </div>
       </SheetContent>

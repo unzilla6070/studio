@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Phone, Mail } from 'lucide-react';
 
@@ -5,8 +6,8 @@ export function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground border-t">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="space-y-4 sm:col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center space-x-2">
                <span className="font-bold font-headline text-2xl">Saram Collection</span>
             </Link>
@@ -45,7 +46,7 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-12 border-t pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-muted-foreground">
+        <div className="mt-12 border-t pt-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left text-sm text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Saram Collection. All Rights Reserved.</p>
           <p className="mt-4 md:mt-0">
             Designed with <span className="text-red-500">❤</span> by an expert UX designer.

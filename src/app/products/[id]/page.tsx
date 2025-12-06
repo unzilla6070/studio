@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { products, measurementProfiles } from '@/lib/mock-data';
@@ -35,21 +36,23 @@ export default function ProductDetailPage({ params }: Props) {
   }
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="grid md:grid-cols-2 gap-12">
-        <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-lg">
-          <Image
-            src={product.image.imageUrl}
-            alt={product.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 50vw"
-            data-ai-hint={product.image.imageHint}
-          />
+    <div className="container mx-auto px-4 py-8 md:py-12">
+      <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+        <div className="md:sticky md:top-24 h-max">
+          <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-lg">
+            <Image
+              src={product.image.imageUrl}
+              alt={product.name}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              data-ai-hint={product.image.imageHint}
+            />
+          </div>
         </div>
         <div>
           <Badge variant="secondary">{product.category}</Badge>
-          <h1 className="text-4xl font-bold mt-2 font-headline text-foreground">
+          <h1 className="text-3xl md:text-4xl font-bold mt-2 font-headline text-foreground">
             {product.name}
           </h1>
           <p className="text-2xl font-semibold text-primary mt-4">

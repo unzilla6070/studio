@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -10,7 +11,6 @@ import {
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
 import { useUser } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -19,11 +19,11 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-        <div className="container mx-auto px-4 py-12">
+        <div className="container mx-auto px-4 py-8 md:py-12">
             <div className="space-y-8">
                 <div>
-                    <Skeleton className="h-10 w-1/2" />
-                    <Skeleton className="h-4 w-1/3 mt-2" />
+                    <Skeleton className="h-10 w-full max-w-sm" />
+                    <Skeleton className="h-4 w-full max-w-xs mt-2" />
                 </div>
                 <div className="grid md:grid-cols-2 gap-8">
                     <Card>
@@ -61,14 +61,14 @@ export default function AccountPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold font-headline">Welcome back, {user?.displayName || 'Valued Customer'}!</h1>
+        <h1 className="text-2xl md:text-3xl font-bold font-headline">Welcome back, {user?.displayName || 'Valued Customer'}!</h1>
         <p className="text-muted-foreground">Here's a quick overview of your account.</p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Recent Orders</CardTitle>
+            <CardTitle className="font-headline text-xl md:text-2xl">Recent Orders</CardTitle>
             <CardDescription>
               Check the status of your latest purchases.
             </CardDescription>
@@ -87,7 +87,7 @@ export default function AccountPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Measurement Profiles</CardTitle>
+            <CardTitle className="font-headline text-xl md:text-2xl">Measurement Profiles</CardTitle>
             <CardDescription>
               Manage your saved measurements for faster checkout.
             </CardDescription>
