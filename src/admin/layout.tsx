@@ -24,13 +24,15 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useUser, useDoc } from '@/firebase';
+import { useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { logout } from '@/firebase/auth/auth-provider';
 import type { User as AppUser } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 const adminNavLinks = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -44,12 +46,14 @@ function AdminProtectionLayer({ children }: { children: React.ReactNode }) {
     const { user, loading: authLoading } = useUser();
     const router = useRouter();
     const { toast } = useToast();
+    const firestore = useFirestore();
 
-    // The user doc is fetched to check for the 'Admin' role.
-    const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(
-        user ? `users/${user.uid}` : null,
-        ''
-    );
+    const userDocRef = useMemoFirebase(() => {
+        if (!user || !firestore) return null;
+        return doc(firestore, `users/${user.uid}`);
+    }, [user, firestore]);
+
+    const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(userDocRef);
     
     useEffect(() => {
         const isLoading = authLoading || (user && profileLoading);
@@ -108,10 +112,14 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const { user, loading: authLoading } = useUser();
-  const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(
-    user ? `users/${user.uid}` : null,
-    ''
-  );
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => {
+      if (!user || !firestore) return null;
+      return doc(firestore, `users/${user.uid}`);
+  }, [user, firestore]);
+  
+  const { data: userProfile, loading: profileLoading } = useDoc<AppUser>(userDocRef);
   const router = useRouter();
 
   const handleLogout = async () => {
